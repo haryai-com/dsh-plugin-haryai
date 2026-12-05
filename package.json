@@ -51,6 +51,13 @@
     "haryai"
   ],
   "author": "JustOG, Inc. (https://haryai.com)",
-  "homepage": "https://haryai.com",
-  "license": "MIT"
+  "homepage": "https://haryai.com/en/docs/deepseek-harness",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haryai-com/dsh-plugin-haryai.git"
+  },
+  "bugs": {
+    "url": "https://github.com/haryai-com/dsh-plugin-haryai/issues"
+  }
 }

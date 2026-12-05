@@ -8,11 +8,13 @@ Make videos and images inside [DeepSeek Harness](https://github.com/deepseek-ai/
 
 ## Install
 
+In Harness, open **Plugins**, choose **Add plugin**, enter `dsh-haryai` and **Install**. Or from a terminal:
+
 ```sh
 dsh plugin --profile web add dsh-haryai
 ```
 
-Then add your key: open **Settings**, **Plugins**, **dsh-haryai** and paste it into **apiKey**. Your key is on your [HaryAI account page](https://haryai.com/en/dashboard). You can also save it as the `HARYAI_API_KEY` credential, or set that environment variable before starting `dsh`.
+If you already added HaryAI as a model provider (below), the plugin uses that key and there is nothing else to set. Otherwise paste your key into the plugin's **apiKey** setting, or set `HARYAI_API_KEY` before starting `dsh`. Your key is on your [HaryAI account page](https://haryai.com/en/dashboard). Step by step with screenshots: [haryai.com/en/docs/deepseek-harness](https://haryai.com/en/docs/deepseek-harness).
 
 ## What the agent can do
 

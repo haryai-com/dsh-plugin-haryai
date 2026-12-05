@@ -7,11 +7,13 @@ locale: zh-CN
 
 ## 安装
 
+在 Harness 里打开 **插件**，点击 **添加插件**，输入 `dsh-haryai`，再点击 **安装**。也可以在终端里运行：
+
 ```sh
 dsh plugin --profile web add dsh-haryai
 ```
 
-然后填写 key：打开 **设置**、**插件**、**dsh-haryai**，把 key 粘贴到 **apiKey**。key 在你的 [HaryAI 账户页](https://haryai.com/zh/dashboard)。也可以把它保存为 `HARYAI_API_KEY` 凭据，或者在启动 `dsh` 前设置这个环境变量。
+如果已经把 HaryAI 添加为模型提供商（见下文），插件会直接使用那个 key，不需要再设置。否则把 key 粘贴到插件设置的 **apiKey**，或者在启动 `dsh` 前设置 `HARYAI_API_KEY`。key 在你的 [HaryAI 账户页](https://haryai.com/zh/dashboard)。带截图的完整步骤：[haryai.com/zh/docs/deepseek-harness](https://haryai.com/zh/docs/deepseek-harness)。
 
 ## agent 能做什么
 
