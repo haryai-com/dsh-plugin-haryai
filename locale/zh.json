@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "HaryAI 视频和图片",
+    "description": "通过 HaryAI 用 Seedance 生成视频，用 Seedream 和 Nano Banana 生成图片，文件保存到会话的工作目录。"
+  }
+}
