@@ -41,3 +41,5 @@ DeepSeek Harness 0.2. Node 22.19 or later.
 ## License
 
 MIT
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
