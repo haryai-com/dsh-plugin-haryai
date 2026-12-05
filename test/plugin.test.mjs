@@ -25,8 +25,9 @@ function setup(config, credential) {
 	const tools = new Map();
 	const ctx = {
 		tools: { register: (definition) => tools.set(definition.name, definition) },
-		credentials: { resolve: async (ref) => (String(ref) === "HARYAI_API_KEY" && credential ? { value: credential } : undefined) },
 	};
+	const credentials = { resolve: async (ref) => (String(ref) === "HARYAI_API_KEY" && credential ? { value: credential } : undefined) };
+	ctx.get = (name) => (name === "credentials" ? credentials : undefined);
 	plugin.apply(ctx, plugin.Config(config));
 	return tools;
 }
