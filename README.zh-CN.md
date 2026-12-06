@@ -3,7 +3,7 @@ locale: zh-CN
 ---
 # HaryAI for DeepSeek Harness
 
-在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 里通过 [HaryAI](https://haryai.com) 生成视频和图片：视频用 Seedance，图片用 Seedream 和 Nano Banana，价格低于官方价。直接让 agent 做视频或图片，文件会保存到当前会话的工作目录。
+在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 里以低于官方价的价格使用 [HaryAI](https://haryai.com) 的对话模型，还能在对话里生成视频和图片。插件会把 HaryAI 加进 Harness 的模型列表，并给 agent 加上生成视频和图片的工具，全部使用你的 HaryAI key。
 
 ## 安装
 
@@ -13,7 +13,7 @@ locale: zh-CN
 dsh plugin --profile web add dsh-haryai
 ```
 
-如果已经把 HaryAI 添加为模型提供商（见下文），插件会直接使用那个 key，不需要再设置。否则把 key 粘贴到插件设置的 **apiKey**，或者在启动 `dsh` 前设置 `HARYAI_API_KEY`。key 在你的 [HaryAI 账户页](https://haryai.com/zh/dashboard)。带截图的完整步骤：[haryai.com/zh/docs/deepseek-harness](https://haryai.com/zh/docs/deepseek-harness)。
+然后打开 **设置**、**模型**，在 **HaryAI** 上点击 **编辑**，粘贴 key 后点击 **保存**。key 在你的 [HaryAI 账户页](https://haryai.com/zh/dashboard)。在输入框下方的模型菜单里选择一个 HaryAI 的模型，需要视频或图片时直接告诉它。带截图的完整步骤：[haryai.com/zh/docs/deepseek-harness](https://haryai.com/zh/docs/deepseek-harness)。
 
 ## agent 能做什么
 
@@ -27,11 +27,11 @@ dsh plugin --profile web add dsh-haryai
 
 ## 对话模型
 
-DeepSeek 等 HaryAI 上的对话模型不需要插件：在 **设置**、**模型** 里点击 **添加模型提供商**，切换到 **自定义模型 API**，Provider ID 填写 `haryai`，地址填写 `https://api.haryai.com/v1`，协议选择 **OpenAI Chat Completions**，填写你的 key，再点击 **获取可用模型**。
+HaryAI 的对话模型列在 **设置**、**模型** 的 HaryAI 下面。HaryAI 上架新模型后，在 HaryAI 卡片上点击 **获取可用模型** 就能加进来。
 
 ## 价格
 
-视频和图片从 HaryAI 余额扣费，价格见 [haryai.com/zh/pricing](https://haryai.com/zh/pricing)。失败或被拒绝的任务不收费。
+对话按你的 HaryAI 套餐或余额计费，视频和图片从余额扣费，价格见 [haryai.com/zh/pricing](https://haryai.com/zh/pricing)。失败或被拒绝的任务不收费。
 
 ## 要求
 

@@ -1,7 +1,7 @@
 {
   "name": "dsh-haryai",
-  "version": "0.1.0",
-  "description": "Seedance video and image generation for DeepSeek Harness, through HaryAI.",
+  "version": "0.2.0",
+  "description": "HaryAI in DeepSeek Harness: chat models below the official price as a model provider, plus Seedance video and image generation.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -48,7 +48,9 @@
     "nano-banana",
     "video-generation",
     "image-generation",
-    "haryai"
+    "haryai",
+    "minimax",
+    "claude"
   ],
   "author": "JustOG, Inc. (https://haryai.com)",
   "homepage": "https://haryai.com/en/docs/deepseek-harness",
