@@ -8,7 +8,7 @@ HaryAI's chat models in [DeepSeek Harness](https://github.com/deepseek-ai/deepse
 
 ## Install
 
-In Harness, open **Plugins**, choose **Add plugin**, enter `dsh-haryai` and **Install**. Or from a terminal:
+In Harness, open **Plugins**, choose **Add plugin**, enter `dsh-haryai`, **Install**, then **Enable now**. Or from a terminal:
 
 ```sh
 dsh plugin --profile web add dsh-haryai

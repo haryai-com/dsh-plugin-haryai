@@ -7,7 +7,7 @@ locale: zh-CN
 
 ## 安装
 
-在 Harness 里打开 **插件**，点击 **添加插件**，输入 `dsh-haryai`，再点击 **安装**。也可以在终端里运行：
+在 Harness 里打开 **插件**，点击 **添加插件**，输入 `dsh-haryai`，点击 **安装**，再点击 **立即启用**。也可以在终端里运行：
 
 ```sh
 dsh plugin --profile web add dsh-haryai
