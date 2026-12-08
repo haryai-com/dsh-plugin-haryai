@@ -118,6 +118,30 @@ test("runVideoTask reports a failed task with its reason, and a refused submit w
 	await assert.rejects(runVideoTask({ apiKey: "k", body: {}, pollIntervalMs: 1, fetch: refused }), /\(403\): balance too low \(insufficient_user_quota\)/);
 });
 
+test("a DashScope model (HappyWan): Alibaba's body, its submit and task paths, its states", async () => {
+	const body = videoTaskBody({ api: "dashscope", model: "happywan", prompt: "a cat", duration: 5, resolution: "720p", firstFrame: "https://x/a.png", generateAudio: true });
+	assert.deepEqual(body, {
+		model: "happywan",
+		input: { prompt: "a cat", media: [{ type: "first_frame", url: "https://x/a.png" }] },
+		parameters: { duration: 5, resolution: "720P", ratio: "adaptive", audio: true },
+	});
+	assert.throws(() => videoTaskBody({ api: "dashscope", model: "happywan", prompt: "", duration: 5, resolution: "720p" }), /needs a prompt/);
+	const fetch = stubFetch([
+		() => json({ output: { task_id: "task-9", task_status: "PENDING" } }),
+		() => json({ output: { task_id: "task-9", task_status: "RUNNING" } }),
+		() => json({ output: { task_id: "task-9", task_status: "SUCCEEDED", video_url: "https://api.example/v.mp4" }, usage: { output_video_duration: 5 } }),
+	]);
+	const result = await runVideoTask({ api: "dashscope", apiKey: "k", baseURL: "https://api.example", body, pollIntervalMs: 1, fetch });
+	assert.deepEqual(result, { taskId: "task-9", videoUrl: "https://api.example/v.mp4", usage: { output_video_duration: 5 } });
+	assert.equal(fetch.calls[0].url, "https://api.example/api/v1/services/aigc/video-generation/video-synthesis");
+	assert.equal(fetch.calls[0].headers["x-dashscope-async"], "enable");
+	assert.equal(fetch.calls[2].url, "https://api.example/api/v1/tasks/task-9");
+	const failed = stubFetch([() => json({ output: { task_id: "t" } }), () => json({ output: { task_id: "t", task_status: "FAILED", code: "DataInspectionFailed", message: "refused" } })]);
+	await assert.rejects(runVideoTask({ api: "dashscope", apiKey: "k", body, pollIntervalMs: 1, fetch: failed }), /failed: refused \(DataInspectionFailed\)/);
+	const refused = stubFetch([() => json({ code: "InvalidParameter", message: "happywan requires a prompt" }, 400)]);
+	await assert.rejects(runVideoTask({ api: "dashscope", apiKey: "k", body, pollIntervalMs: 1, fetch: refused }), /\(400\): happywan requires a prompt \(InvalidParameter\)/);
+});
+
 test("runVideoTask stops when the caller aborts", async () => {
 	const controller = new AbortController();
 	const fetch = stubFetch([() => json({ id: "t" })]);
