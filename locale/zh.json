@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "HaryAI",
-    "description": "以低于官方价的价格在 Harness 里使用 DeepSeek 和 MiniMax，还能在对话里用 Seedance 和 HappyWan 生成视频、用 Seedream 和 Nano Banana 生成图片。"
+    "description": "以低于官方价的价格在 Harness 里使用 DeepSeek、MiniMax、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.1 Terra 和 GPT-6 Luna，还能在对话里用 Seedance 和 HappyWan 生成视频、用 Seedream、Nano Banana 和 GPT-Image 生成图片。"
   }
 }
