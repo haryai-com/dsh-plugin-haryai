@@ -175,3 +175,23 @@ test("generateImage decodes b64_json and saveToWorkspace writes inside the works
 		await rm(root, { recursive: true, force: true });
 	}
 });
+
+test("imageBody speaks GPT-Image's own dialect: pixels, quality, references for edits", () => {
+	const GPT = { id: "gpt-image-2.6-flare", dialect: "openai" };
+	assert.deepEqual(imageBody({ model: GPT, prompt: "p", size: "1K", aspectRatio: "1:1" }), { model: "gpt-image-2.6-flare", prompt: "p", n: 1, size: "1024x1024", quality: "high" });
+	assert.equal(imageBody({ model: GPT, prompt: "p", size: "4K", aspectRatio: "21:9" }).size, "3840x1632");
+	assert.equal(imageBody({ model: GPT, prompt: "p", size: "1536x1024" }).size, "1536x1024");
+	assert.deepEqual(imageBody({ model: GPT, prompt: "p", references: ["data:image/png;base64,AA=="] }).references, ["data:image/png;base64,AA=="]);
+});
+
+test("generateImage sends GPT-Image references to edits as image[] uploads", async () => {
+	let seen;
+	const fakeFetch = async (url, init) => { seen = { url, init }; return new Response(JSON.stringify({ data: [{ b64_json: Buffer.from([0x89, 0x50, 0x4e, 0x47]).toString("base64") }] }), { status: 200, headers: { "content-type": "application/json" } }); };
+	const body = imageBody({ model: { id: "gpt-image-2.6-flare", dialect: "openai" }, prompt: "p", size: "1K", references: ["data:image/png;base64,iVBORw=="] });
+	await generateImage({ apiKey: "k", baseURL: "https://api.example.com", body, fetch: fakeFetch });
+	assert.equal(seen.url, "https://api.example.com/v1/images/edits");
+	assert.ok(seen.init.body instanceof FormData);
+	assert.equal(seen.init.body.get("size"), "1024x1024");
+	assert.equal(seen.init.body.getAll("image[]").length, 1);
+});
+
