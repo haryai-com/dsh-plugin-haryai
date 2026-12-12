@@ -44,9 +44,9 @@ function stubGlobalFetch(handlers) {
 	return { calls, restore: () => { globalThis.fetch = original; } };
 }
 
-test("registers three tools and reads the key from the credential when settings have none", async () => {
+test("registers four tools and reads the key from the credential when settings have none", async () => {
 	const tools = setup({}, "cred-key");
-	assert.deepEqual([...tools.keys()], ["haryai_models", "generate_video", "generate_image"]);
+	assert.deepEqual([...tools.keys()], ["haryai_models", "generate_video", "generate_image", "generate_audio"]);
 	const net = stubGlobalFetch([() => json({ data: MODELS })]);
 	try {
 		const list = await tools.get("haryai_models").execute({ kind: "video" }, { signal: new AbortController().signal });
@@ -60,7 +60,7 @@ test("without any key the tool says where to add one", async () => {
 	delete process.env.HARYAI_API_KEY;
 	try {
 		const tools = setup({}, undefined);
-		await assert.rejects(tools.get("haryai_models").execute({}, { signal: new AbortController().signal }), /Settings, Plugins, dsh-haryai/);
+		await assert.rejects(tools.get("haryai_models").execute({}, { signal: new AbortController().signal }), /Settings, Models: Edit on HaryAI/);
 	} finally { if (saved !== undefined) process.env.HARYAI_API_KEY = saved; }
 });
 
@@ -104,4 +104,51 @@ test("generate_image refuses a model the key can't use, listing the ones it can"
 	try {
 		await assert.rejects(tools.get("generate_image").execute({ prompt: "p", model: "nope" }, { signal: new AbortController().signal }), /Use one of: seedream-a/);
 	} finally { net.restore(); }
+});
+
+test("generate_audio dubs a workspace video against a local gateway: data: URL, Ark body, every file saved", async () => {
+	const { createServer } = await import("node:http");
+	const root = await mkdtemp(join(tmpdir(), "dsh-haryai-"));
+	await writeFile(join(root, "talk.mp4"), Buffer.from("000000186674797069736f6d00000200", "hex"));
+	const seen = [];
+	const server = createServer(async (req, res) => {
+		const chunks = [];
+		for await (const c of req) chunks.push(c);
+		const base = `http://127.0.0.1:${server.address().port}`;
+		if (req.url === "/v1/models") {
+			res.end(JSON.stringify({ data: [{ id: "seed-audio-a", kind: "audio", references: { audio: 6, image: 1, video: 1 }, price: { perSecond: { t2a: 0.002, dubbing: 0.009 } } }] }));
+		} else if (req.url === "/api/v3/contents/generations") {
+			seen.push({ auth: req.headers.authorization, body: JSON.parse(Buffer.concat(chunks).toString()) });
+			res.write("   \n  ");
+			res.end(JSON.stringify({ id: "r1", content: { audios: [{ url: `${base}/f/a.mp3` }], video_url: `${base}/f/v.mp4`, subtitles: [{ format: "srt", url: `${base}/f/s.srt` }], subtitles_source: [{ format: "srt", url: `${base}/f/src.srt` }] }, usage: { duration_ms: 4086 } }));
+		} else {
+			res.setHeader("content-type", req.url.endsWith(".mp4") ? "video/mp4" : "application/octet-stream");
+			res.end(req.url);
+		}
+	});
+	await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+	try {
+		const tools = setup({ apiKey: "k", baseURL: `http://127.0.0.1:${server.address().port}` }, undefined);
+		const value = await tools.get("generate_audio").execute(
+			{ dub_video: "talk.mp4", language: "ja", glossary: ["HaryAI=ハリーAI"], model: "seed-audio-a" },
+			{ signal: new AbortController().signal, agent: { session: { header: { cwd: root } } } },
+		);
+		const body = seen[0].body;
+		assert.equal(seen[0].auth, "Bearer k");
+		assert.equal(body.content.length, 1);
+		assert.equal(body.content[0].role, "dubbing_video");
+		assert.match(body.content[0].video_url.url, /^data:video\/mp4;base64,/);
+		assert.deepEqual(body.dubbing_config, { target_language: "ja", glossaries: [{ source: "HaryAI", target: "ハリーAI" }] });
+		assert.deepEqual(body.include, ["video_url", "subtitles.srt", "subtitles_source.srt"]);
+		assert.equal(value.task, "dubbing");
+		assert.equal(value.billedSeconds, 5);
+		assert.deepEqual(value.files.map((f) => f.kind), ["audio", "video", "subtitles", "source subtitles"]);
+		assert.match(value.files[0].path, /haryai\/audio-.*\.mp3$/);
+		assert.match(value.files[1].path, /haryai\/audio-video-.*\.mp4$/);
+		assert.match(value.files[3].path, /audio-subtitles-source-.*\.srt$/);
+		assert.equal(await readFile(value.files[2].path, "utf8"), "/f/s.srt");
+	} finally {
+		server.close();
+		await rm(root, { recursive: true, force: true });
+	}
 });
