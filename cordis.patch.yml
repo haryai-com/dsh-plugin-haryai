@@ -14,7 +14,7 @@
         baseURL: https://api.haryai.com/v1
         models:
           - id: "deepseek-flash"
-            name: "DeepSeek V4.1 Flash"
+            name: "DeepSeek V4.1 Flash 1017"
             contextWindow: 1048576
             maxTokens: 384000
             input: [text, image]
@@ -22,6 +22,11 @@
             name: "DeepSeek V4 Pro"
             contextWindow: 1048576
             maxTokens: 384000
+          - id: "deepseek-v4.1-flash-1214"
+            name: "DeepSeek V4.1 Flash 1214"
+            contextWindow: 1048576
+            maxTokens: 384000
+            input: [text, image]
           - id: "MiniMax-M4"
             name: "MiniMax M4"
             contextWindow: 1000000
