@@ -98,6 +98,19 @@ test("generate_video sends a data: URL reference with duration, resolution and r
 	}
 });
 
+test("generate_video refuses reference images on a model whose card takes none, before anything is sent", async () => {
+	const tools = setup({ apiKey: "k" }, undefined);
+	const frames = { id: "frames-only", kind: "video", resolutions: ["480p"], seconds: { min: 3, max: 45 }, references: { image: 0, video: 0, audio: 0, seconds: 0 }, audio: "always" };
+	const net = stubGlobalFetch([() => json({ data: [frames] })]);
+	try {
+		await assert.rejects(
+			tools.get("generate_video").execute({ prompt: "p", model: "frames-only", reference_images: ["https://x/y.png"] }, { signal: new AbortController().signal }),
+			/takes no reference images: give the image as first_frame/,
+		);
+		assert.equal(net.calls.length, 1);
+	} finally { net.restore(); }
+});
+
 test("generate_image refuses a model the key can't use, listing the ones it can", async () => {
 	const tools = setup({ apiKey: "k" }, undefined);
 	const net = stubGlobalFetch([() => json({ data: MODELS })]);
